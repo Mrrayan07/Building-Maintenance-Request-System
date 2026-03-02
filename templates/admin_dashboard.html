@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="font-weight-bold text-dark"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h2>
+        <p class="text-muted">Overview of all building maintenance requests</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white border-0 shadow rounded-3 h-100">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase font-weight-bold mb-0">Total Requests</h6>
+                <h2 class="display-5 fw-bold mb-0">{{ total }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark border-0 shadow rounded-3 h-100">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase font-weight-bold mb-0">Pending</h6>
+                <h2 class="display-5 fw-bold mb-0">{{ pending }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white border-0 shadow rounded-3 h-100">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase font-weight-bold mb-0">In Progress</h6>
+                <h2 class="display-5 fw-bold mb-0">{{ in_progress }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white border-0 shadow rounded-3 h-100">
+            <div class="card-body">
+                <h6 class="card-title text-uppercase font-weight-bold mb-0">Completed</h6>
+                <h2 class="display-5 fw-bold mb-0">{{ completed }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters & Table -->
+<div class="card shadow-sm border-0 rounded-3 mb-5">
+    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 font-weight-bold">All Maintenance Requests</h5>
+        <form class="d-flex gap-2" method="GET" action="{{ url_for('admin_dashboard') }}">
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="All" {% if current_status=='All' %}selected{% endif %}>All Statuses</option>
+                <option value="Pending" {% if current_status=='Pending' %}selected{% endif %}>Pending</option>
+                <option value="In Progress" {% if current_status=='In Progress' %}selected{% endif %}>In Progress
+                </option>
+                <option value="Completed" {% if current_status=='Completed' %}selected{% endif %}>Completed</option>
+            </select>
+            <select name="priority" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="All" {% if current_priority=='All' %}selected{% endif %}>All Priorities</option>
+                <option value="High" {% if current_priority=='High' %}selected{% endif %}>High</option>
+                <option value="Medium" {% if current_priority=='Medium' %}selected{% endif %}>Medium</option>
+                <option value="Low" {% if current_priority=='Low' %}selected{% endif %}>Low</option>
+            </select>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">Clear</a>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3 border-0">ID</th>
+                        <th class="border-0">Title</th>
+                        <th class="border-0">Category</th>
+                        <th class="border-0">Tenant</th>
+                        <th class="border-0">Date</th>
+                        <th class="border-0 text-center">Priority</th>
+                        <th class="border-0 text-center">Assigned To</th>
+                        <th class="border-0 text-center">Status</th>
+                        <th class="pe-3 border-0 text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr class="{% if req.priority == 'High' %}table-danger{% endif %}">
+                        <td class="ps-3">#{{ req.id }}</td>
+                        <td class="fw-bold">{{ req.title }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ req.category }}</span></td>
+                        <td>{{ req.author.name }}</td>
+                        <td class="text-muted small">{{ req.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td class="text-center">
+                            {% if req.priority == 'High' %}<span class="badge bg-danger rounded-pill">High</span>
+                            {% elif req.priority == 'Medium' %}<span
+                                class="badge bg-warning text-dark rounded-pill">Medium</span>
+                            {% else %}<span class="badge bg-secondary rounded-pill">Low</span>{% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if req.assigned_to %}
+                            <span class="badge bg-light text-primary border"><i class="bi bi-person me-1"></i> {{
+                                req.assigned_staff.name }}</span>
+                            {% else %}
+                            <span class="text-muted small fst-italic">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if req.status == 'Pending' %}<span class="badge bg-warning text-dark">Pending</span>
+                            {% elif req.status == 'In Progress' %}<span class="badge bg-info text-white">In
+                                Progress</span>
+                            {% else %}<span class="badge bg-success">Completed</span>{% endif %}
+                        </td>
+                        <td class="pe-3 text-end">
+                            <a href="{{ url_for('request_details', id=req.id) }}"
+                                class="btn btn-sm btn-primary rounded-pill"><i class="bi bi-eye"></i> View</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No requests found matching your filters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

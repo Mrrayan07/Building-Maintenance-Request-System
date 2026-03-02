@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="font-weight-bold text-dark m-0">
+                <i class="bi {% if is_edit %}bi-pencil-square{% else %}bi-plus-circle{% endif %} me-2"></i>
+                {% if is_edit %}Edit Maintenance Request{% else %}Submit New Request{% endif %}
+            </h2>
+            <a href="{{ url_for('tenant_dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-body p-4 p-md-5">
+                <form method="POST"
+                    action="{% if is_edit %}{{ url_for('edit_request', id=req.id) }}{% else %}{{ url_for('create_request') }}{% endif %}">
+
+                    <div class="mb-4">
+                        <label for="title" class="form-label font-weight-bold text-dark">Issue Title</label>
+                        <input type="text" class="form-control" id="title" name="title" required
+                            value="{% if is_edit %}{{ req.title }}{% endif %}"
+                            placeholder="Brief description of the issue (e.g., Leaking kitchen sink)">
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label for="category" class="form-label font-weight-bold text-dark">Category</label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="" disabled {% if not is_edit %}selected{% endif %}>Select category...
+                                </option>
+                                <option value="Plumbing" {% if is_edit and req.category=='Plumbing' %}selected{% endif
+                                    %}>Plumbing</option>
+                                <option value="Electrical" {% if is_edit and req.category=='Electrical' %}selected{%
+                                    endif %}>Electrical</option>
+                                <option value="HVAC/Heating" {% if is_edit and req.category=='HVAC/Heating' %}selected{%
+                                    endif %}>HVAC / Heating</option>
+                                <option value="Cleaning" {% if is_edit and req.category=='Cleaning' %}selected{% endif
+                                    %}>Cleaning</option>
+                                <option value="Structural" {% if is_edit and req.category=='Structural' %}selected{%
+                                    endif %}>Structural / Building</option>
+                                <option value="Other" {% if is_edit and req.category=='Other' %}selected{% endif %}>
+                                    Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="priority" class="form-label font-weight-bold text-dark">Priority Level</label>
+                            <select class="form-select" id="priority" name="priority" required>
+                                <option value="Low" {% if is_edit and req.priority=='Low' %}selected{% endif %}>Low
+                                    (Routine)</option>
+                                <option value="Medium" {% if is_edit and req.priority=='Medium' %}selected{% endif %}>
+                                    Medium (Needs attention soon)</option>
+                                <option value="High" {% if is_edit and req.priority=='High' %}selected{% endif %}
+                                    class="text-danger fw-bold">High (Urgent/Emergency)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label font-weight-bold text-dark">Detailed
+                            Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="5" required
+                            placeholder="Please provide specific details about the issue...">{% if is_edit %}{{ req.description }}{% endif %}</textarea>
+                    </div>
+
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">
+                            <i class="bi bi-send-fill me-2"></i>{% if is_edit %}Update Request{% else %}Submit Request{%
+                            endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
